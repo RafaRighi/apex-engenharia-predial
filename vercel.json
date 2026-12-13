@@ -15,6 +15,11 @@
       "permanent": true
     },
     {
+      "source": "/pintura-predial",
+      "destination": "/pintura-predial.html",
+      "permanent": true
+    },
+    {
       "source": "/pintura-industrial/index.html",
       "destination": "/pintura-piso-epoxi-industrial.html",
       "permanent": true
