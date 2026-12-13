@@ -791,6 +791,8 @@
                             throw new Error(data?.message || 'Falha no envio');
                         }
 
+                        window.dataLayer = window.dataLayer || [];
+                        window.dataLayer.push({ event: 'orcamento_enviado', form_id: 'contactFormLP' });
                         alert('Orçamento solicitado com sucesso! Nossa equipe entrará em contato em até 24 horas.');
                         form.reset();
                     } catch (error) {

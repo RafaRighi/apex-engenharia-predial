@@ -330,6 +330,8 @@ if (contactForm) {
                 throw new Error(data?.message || 'Falha no envio');
             }
 
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({ event: 'orcamento_enviado', form_id: 'contactForm' });
             alert('Mensagem enviada com sucesso! Em breve entraremos em contato.');
             contactForm.reset();
         } catch (error) {
