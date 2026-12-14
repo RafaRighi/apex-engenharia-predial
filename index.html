@@ -167,7 +167,10 @@
         .navbar{padding:15px 0;min-height:60px}
         .navbar .container{display:flex;justify-content:space-between;align-items:center;padding:0 20px;width:100%;max-width:1200px;margin:0 auto;box-sizing:border-box;position:relative}
         .logo-link{display:flex;align-items:center;justify-content:flex-start;margin-right:auto;flex-shrink:0;padding:0}
-        .logo{max-width:50%;height:auto;display:block;margin:0;padding:0;opacity:1}
+        .logo{width:650px;max-width:50%;height:auto;display:block;margin:0;padding:0;opacity:1}
+        .menu-toggle{display:none;flex-direction:column;background:none;border:none;padding:5px;margin-left:auto;flex-shrink:0}.menu-toggle span{display:block;width:25px;height:3px;margin:3px 0}
+        @media (max-width:968px){.menu-toggle{display:flex;flex-shrink:0}.nav-menu{position:fixed;top:0;left:-100%}}
+        @media (max-width:600px){.logo{width:400px}.logo-link{flex-shrink:1;min-width:0}.navbar .container{justify-content:flex-start;padding-left:15px;padding-right:15px;gap:10px}}
         .nav-menu{display:flex;list-style:none;gap:25px;align-items:center;min-height:50px;z-index:1100;margin-left:auto;flex-shrink:0}
         .hero{position:relative;min-height:100vh;padding-bottom:50px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffffff}
         .hero-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,rgba(0,52,89,.45) 0%,rgba(0,126,167,.45) 100%)}
@@ -209,8 +212,8 @@
                          alt="Logo APEX Engenharia Predial"
                          title="Logo APEX Engenharia Predial - Especialistas em Pintura Industrial e Predial"
                          class="logo"
-                         width="295"
-                         height="68"
+                         width="500"
+                         height="500"
                          fetchpriority="high"
                          loading="eager"
                          decoding="async"
@@ -254,6 +257,7 @@
                 <a href="#contato" class="btn btn-secondary" aria-label="Solicitar orçamento grátis">Orçamento Grátis</a>
                 <a href="https://wa.me/5551981078843?text=Olá!%20Gostaria%20de%20solicitar%20um%20orçamento." class="btn btn-cta-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp agora">Falar no WhatsApp Agora</a>
             </div>
+            <p class="hero-text" style="margin-top: 18px; margin-bottom: 0; min-height: 0; font-size: 0.95rem;">★ Nota 5,0 no Google, com 27 avaliações · <a href="https://maps.google.com/?cid=10504889166456880848" target="_blank" rel="noopener">ver avaliações</a></p>
         </div>
     </section>
 
@@ -321,7 +325,7 @@
                 <h3>Pintura de Piso Epóxi Industrial</h3>
                 <div class="servico-imagem-container">
                     <picture class="servico-imagem">
-                        <source srcset="./img/piso-epoxi-industrial-01.jpg.png" type="image/png">
+                        <source srcset="./img/piso-epoxi-industrial-01.webp" type="image/webp">
                         <img loading="lazy" src="./img/piso-epoxi-industrial-01.jpg.png" alt="Piso Epóxi Industrial aplicado pela APEX - Pavilhão industrial com piso brilhante e reflexivo" title="Pintura de Piso Epóxi Industrial - APEX Engenharia" class="servico-imagem" width="400" height="300" decoding="async">
                     </picture>
                 </div>
@@ -603,6 +607,7 @@
                     <p>Km rodados no nosso RS</p>
                 </div>
             </div>
+            <p class="numeros-intro" style="margin-top: 32px; text-align: center;"><strong>★ Nota 5,0 no Google</strong>, com 27 avaliações de clientes (dezembro de 2026). <a href="https://maps.google.com/?cid=10504889166456880848" target="_blank" rel="noopener">Ver as avaliações no Google Maps</a>.</p>
         </div>
     </section>
 

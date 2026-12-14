@@ -5,6 +5,26 @@
   "framework": null,
   "redirects": [
     {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)\\.html/",
+      "destination": "/$1.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/",
+      "destination": "/blog.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog.html",
+      "permanent": true
+    },
+    {
       "source": "/pintura-predial/index.html",
       "destination": "/pintura-predial.html",
       "permanent": true
@@ -104,4 +124,3 @@
     }
   ]
 }
-
