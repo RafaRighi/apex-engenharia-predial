@@ -8,14 +8,14 @@ max-width: 100%;
 height: auto;
 }
 :root {
---primary-color: #00a8e8;
+--primary-color: #0073b0;
 --secondary-color: #003459;
 --accent-color: #007ea7;
 --text-dark: #1a1a1a;
 --text-light: #555;
 --bg-light: #f8f9fa;
 --white: #ffffff;
---gradient-primary: linear-gradient(135deg, #00a8e8 0%, #007ea7 100%);
+--gradient-primary: linear-gradient(135deg, #0073b0 0%, #006fa8 100%);
 --gradient-overlay: linear-gradient(135deg, rgba(0, 52, 89, 0.45) 0%, rgba(0, 126, 167, 0.45) 100%);
 --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
 --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -315,13 +315,13 @@ color: var(--primary-color);
 transform: translateY(-3px);
 }
 .btn-cta-whatsapp {
-background: #25d366;
+background: #167d3f;
 color: var(--white);
-border: 2px solid #25d366;
+border: 2px solid #167d3f;
 }
 .btn-cta-whatsapp:hover {
-background: #128c7e;
-border-color: #128c7e;
+background: #0f6b35;
+border-color: #0f6b35;
 transform: translateY(-3px);
 box-shadow: 0 10px 25px rgba(37, 211, 102, 0.4);
 }
@@ -475,7 +475,7 @@ padding: 80px 0;
 text-align: center;
 }
 .faq-section .section-title strong {
-color: #e67e22;
+color: #a8550e;
 }
 .faq-intro {
 max-width: 600px;
