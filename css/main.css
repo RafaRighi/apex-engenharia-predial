@@ -1740,3 +1740,13 @@ color: var(--text-light);
 color: var(--primary-color);
 font-weight: 600;
 }
+
+.prazo-resposta {
+margin-top: 14px;
+font-size: 0.95rem;
+opacity: 0.9;
+}
+.contato-form .prazo-resposta {
+color: var(--text-light);
+text-align: center;
+}

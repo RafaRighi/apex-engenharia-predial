@@ -10,7 +10,7 @@ const { execSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const BASE_URL = 'https://www.apexengenhariapredial.com.br';
 
-const EXCLUDE_ROOT_FILES = new Set(['404.html', 'blog.html']);
+const EXCLUDE_ROOT_FILES = new Set(['404.html', 'blog.html', 'obrigado.html']);
 
 function trackedHtmlFiles() {
   return execSync('git ls-files -- "*.html"', { cwd: ROOT })
