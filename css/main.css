@@ -1750,3 +1750,13 @@ opacity: 0.9;
 color: var(--text-light);
 text-align: center;
 }
+
+.faq-blog {
+margin-top: 40px;
+}
+.faq-blog h2 {
+margin-bottom: 16px;
+}
+.faq-blog .faq-item {
+margin-bottom: 12px;
+}
