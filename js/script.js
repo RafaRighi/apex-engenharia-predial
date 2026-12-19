@@ -331,9 +331,15 @@ if (contactForm) {
             }
 
             window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ event: 'orcamento_enviado', form_id: 'contactForm' });
-            alert('Mensagem enviada com sucesso! Em breve entraremos em contato.');
             contactForm.reset();
+            const irParaObrigado = () => { window.location.href = '/obrigado.html'; };
+            const fallbackTimer = setTimeout(irParaObrigado, 1500);
+            window.dataLayer.push({
+                event: 'orcamento_enviado',
+                form_id: 'contactForm',
+                eventCallback: () => { clearTimeout(fallbackTimer); irParaObrigado(); },
+                eventTimeout: 1200
+            });
         } catch (error) {
             alert('Não foi possível enviar sua mensagem agora. Tente novamente mais tarde ou envie um e-mail diretamente para contato@apexengenhariapredial.com.br.');
         } finally {
