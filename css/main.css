@@ -1760,3 +1760,21 @@ margin-bottom: 16px;
 .faq-blog .faq-item {
 margin-bottom: 12px;
 }
+/* Celulares estreitos: impede que e-mail e marcas longas alarguem os blocos além da tela */
+.contato-content > *,
+.footer-content > *,
+.produtos-grid > * {
+min-width: 0;
+}
+main a {
+overflow-wrap: break-word;
+}
+.info-item p,
+.footer-contato-item a {
+overflow-wrap: anywhere;
+}
+@media (max-width: 400px) {
+.produto-item {
+padding: 40px 10px;
+}
+}
