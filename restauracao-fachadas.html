@@ -80,11 +80,18 @@
         .navbar{padding:15px 0;min-height:60px}
         .navbar .container{display:flex;justify-content:space-between;align-items:center;padding:0 20px;width:100%;max-width:1200px;margin:0 auto;box-sizing:border-box;position:relative}
         .logo-link{display:flex;align-items:center;justify-content:flex-start;margin-right:auto;flex-shrink:0;padding:0}
-        .logo{max-width:50%;height:auto;display:block;margin:0;padding:0;opacity:1}
+        .logo{width:650px;max-width:50%;height:149px;object-fit:contain;object-position:left center;display:block;margin:0;padding:0;opacity:1;transform:scale(1.05)}
+        .menu-toggle{display:none;flex-direction:column;background:none;border:none;padding:5px;margin-left:auto;flex-shrink:0}.menu-toggle span{display:block;width:25px;height:3px;margin:3px 0}
         .nav-menu{display:flex;list-style:none;gap:25px;align-items:center;min-height:50px;z-index:1100;margin-left:auto;flex-shrink:0}
         .hero{position:relative;min-height:100vh;padding-bottom:50px;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffffff}
         .hero-overlay{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,rgba(0,52,89,.45) 0%,rgba(0,126,167,.45) 100%)}
-        .hero-content{position:relative;z-index:2;max-width:800px;padding:20px;margin-top:100px;margin-bottom:50px;opacity:1;transform:none}
+        .hero-content{position:relative;z-index:2;max-width:1200px;padding:20px;margin:280px auto 50px;box-sizing:border-box;opacity:1;transform:none}
+        .hero-buttons{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+        .btn{display:inline-block;padding:15px 35px;text-decoration:none;border-radius:50px;font-weight:600;font-size:16px;border:2px solid transparent}
+        .hero-content .btn{margin-top:30px}
+        .btn-primary{background:#0073b0;color:#ffffff}.btn-secondary{background:transparent;color:#ffffff;border-color:#ffffff}.btn-cta-whatsapp{background:#167d3f;color:#ffffff;border-color:#167d3f}
+        @media (max-width:968px){.menu-toggle{display:flex}.logo{max-width:65%;flex-shrink:1}.nav-menu{position:fixed;top:0;left:-100%}}
+        @media (max-width:600px){.logo{width:400px;max-width:calc(100vw - 80px);height:91px;margin-right:auto}.logo-link{flex-shrink:1;min-width:0}.navbar .container{justify-content:flex-start;padding-left:15px;padding-right:15px;gap:10px}.hero{padding-top:80px}.hero-content{margin-top:200px}.hero-buttons{flex-direction:column}.hero-content .btn{margin-top:40px}.btn{width:100%}}
         img,video,iframe,embed,object{max-width:100%;height:auto}
     </style>
     <link rel="stylesheet" href="css/main.css?v=20261226c" media="print" onload="this.media='all'">
