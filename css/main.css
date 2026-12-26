@@ -1778,3 +1778,96 @@ overflow-wrap: anywhere;
 padding: 40px 10px;
 }
 }
+/* Botão redondo de menu: aparece quando o topo some (criado em js/script.js) */
+.menu-flutuante {
+position: fixed;
+top: 20px;
+right: 30px;
+z-index: 998;
+opacity: 0;
+visibility: hidden;
+transform: scale(0.8);
+transform-origin: top right;
+transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+}
+.menu-flutuante.visivel {
+opacity: 1;
+visibility: visible;
+transform: scale(1);
+}
+.menu-flutuante-botao {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 5px;
+width: 54px;
+height: 54px;
+margin-left: auto;
+padding: 0;
+background: var(--primary-color);
+border: none;
+border-radius: 50%;
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+cursor: pointer;
+}
+.menu-flutuante-botao span {
+width: 22px;
+height: 3px;
+background: var(--white);
+border-radius: 2px;
+transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.menu-flutuante.aberto .menu-flutuante-botao span:nth-child(1) {
+transform: translateY(8px) rotate(45deg);
+}
+.menu-flutuante.aberto .menu-flutuante-botao span:nth-child(2) {
+opacity: 0;
+}
+.menu-flutuante.aberto .menu-flutuante-botao span:nth-child(3) {
+transform: translateY(-8px) rotate(-45deg);
+}
+.menu-flutuante-botao:focus-visible,
+.menu-flutuante-links a:focus-visible {
+outline: 3px solid var(--secondary-color);
+outline-offset: 2px;
+}
+.menu-flutuante-links {
+display: none;
+position: absolute;
+top: 64px;
+right: 0;
+min-width: 210px;
+padding: 8px 0;
+list-style: none;
+background: var(--white);
+border-radius: 12px;
+box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+}
+.menu-flutuante.aberto .menu-flutuante-links {
+display: block;
+}
+.menu-flutuante-links a {
+display: block;
+padding: 12px 22px;
+color: var(--text-dark);
+font-weight: 600;
+text-decoration: none;
+}
+.menu-flutuante-links a:hover {
+background: var(--bg-light);
+color: var(--primary-color);
+}
+@media (max-width: 600px) {
+.menu-flutuante {
+top: 14px;
+right: 15px;
+}
+.menu-flutuante-botao {
+width: 48px;
+height: 48px;
+}
+.menu-flutuante-links {
+top: 58px;
+}
+}

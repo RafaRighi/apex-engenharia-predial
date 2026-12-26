@@ -199,6 +199,61 @@ if (header) {
     // Blog e posts: manter header sempre clicável (evita menu inacessível com .hidden + pointer-events: none)
     const skipHeaderAutoHide = /blog/i.test(window.location.pathname || '');
 
+    // Botão redondo de menu: aparece quando o topo some e abre uma caixa com os mesmos links
+    const createFloatingMenu = () => {
+        const wrap = document.createElement('nav');
+        wrap.className = 'menu-flutuante';
+        wrap.setAttribute('aria-label', 'Menu rápido');
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'menu-flutuante-botao';
+        button.setAttribute('aria-controls', 'menuFlutuanteLinks');
+        button.innerHTML = '<span></span><span></span><span></span>';
+
+        const list = document.createElement('ul');
+        list.className = 'menu-flutuante-links';
+        list.id = 'menuFlutuanteLinks';
+        navMenu.querySelectorAll('a').forEach(link => {
+            const item = document.createElement('li');
+            const copy = document.createElement('a');
+            copy.href = link.getAttribute('href');
+            copy.textContent = link.textContent;
+            item.appendChild(copy);
+            list.appendChild(item);
+        });
+
+        const setOpen = (open) => {
+            wrap.classList.toggle('aberto', open);
+            button.setAttribute('aria-expanded', String(open));
+            button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+        };
+        setOpen(false);
+
+        button.addEventListener('click', () => setOpen(!wrap.classList.contains('aberto')));
+        list.addEventListener('click', (e) => {
+            if (e.target.closest('a')) setOpen(false);
+        });
+        document.addEventListener('click', (e) => {
+            if (!wrap.contains(e.target)) setOpen(false);
+        }, { passive: true });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && wrap.classList.contains('aberto')) {
+                setOpen(false);
+                button.focus();
+            }
+        });
+
+        wrap.append(button, list);
+        document.body.appendChild(wrap);
+
+        return (visible) => {
+            wrap.classList.toggle('visivel', visible);
+            if (!visible) setOpen(false);
+        };
+    };
+    const showFloatingMenu = !skipHeaderAutoHide && navMenu ? createFloatingMenu() : null;
+
     const onScroll = () => {
         const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
 
@@ -226,6 +281,8 @@ if (header) {
             header.classList.remove('hidden');
         }
 
+        if (showFloatingMenu) showFloatingMenu(header.classList.contains('hidden'));
+
         ticking = false;
     };
 
@@ -235,6 +292,9 @@ if (header) {
             ticking = true;
         }
     }, { passive: true });
+
+    // Página aberta já rolada (link com âncora ou voltar do navegador)
+    onScroll();
 }
 
 // Elementos para animar - DESABILITADO para evitar CLS
