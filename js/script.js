@@ -204,7 +204,8 @@ if (header) {
         const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
 
         // Estado visual (fundo/sombra) ao rolar
-        if (currentScroll > 10) {
+        // Fora do blog, só a partir do ponto em que o topo se esconde: antes disso o fundo piscava
+        if (currentScroll > (skipHeaderAutoHide ? 10 : 120)) {
             header.classList.add('scrolled');
         } else {
             header.classList.remove('scrolled');
