@@ -189,9 +189,8 @@
     window.addEventListener('hashchange', scrollToHash);
 })();
 
-// Header: esconder ao rolar para baixo e mostrar ao rolar para cima
+// Header: some ao rolar e volta só no alto da página (transparente, não pode cobrir o conteúdo)
 // Implementado com transform para evitar CLS (sem alterar o fluxo do layout)
-let lastScrollTop = 0;
 let ticking = false;
 const header = document.getElementById('header');
 const navMenu = document.getElementById('navMenu');
@@ -214,12 +213,11 @@ if (header) {
         // Não esconder se menu mobile estiver aberto
         const isMenuOpen = navMenu && navMenu.classList.contains('active');
 
-        // Lógica de direção: esconde ao descer, mostra ao subir (só na home e páginas de serviço)
+        // Fora do blog: escondido enquanto a página estiver rolada, em qualquer direção
         if (!isMenuOpen && !skipHeaderAutoHide) {
-            const isScrollingDown = currentScroll > lastScrollTop;
             const beyondThreshold = currentScroll > 120;
 
-            if (isScrollingDown && beyondThreshold) {
+            if (beyondThreshold) {
                 header.classList.add('hidden');
             } else {
                 header.classList.remove('hidden');
@@ -228,7 +226,6 @@ if (header) {
             header.classList.remove('hidden');
         }
 
-        lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
         ticking = false;
     };
 
