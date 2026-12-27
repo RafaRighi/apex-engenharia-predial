@@ -62,7 +62,7 @@
         }
 
         // Fechar menu quando a página perder o foco
-        window.addEventListener('beforeunload', closeMenu);
+        window.addEventListener('pagehide', closeMenu);
 
         // Fechar menu ao clicar fora dele (overlay) - apenas para mobile
         document.addEventListener('click', (e) => {
@@ -441,3 +441,29 @@ updateYear();
 document.body.style.overflowX = 'hidden';
 
 // Evento de clique no WhatsApp - removido, agora gerenciado por whatsapp-loader.js
+
+// Páginas mais rápidas de abrir: busca a página do link quando o dedo encosta (ou o mouse para em cima)
+// e o blog assim que o menu abre. Navegador sem suporte ignora e segue abrindo normalmente
+(function() {
+    if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) return;
+
+    const addRules = (rules) => {
+        const s = document.createElement('script');
+        s.type = 'speculationrules';
+        s.textContent = JSON.stringify({ prefetch: [rules] });
+        document.head.appendChild(s);
+    };
+
+    addRules({
+        source: 'document',
+        where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/api/*' } }] },
+        eagerness: 'moderate'
+    });
+
+    const menuButton = document.querySelector('.menu-flutuante-botao') || document.getElementById('menuToggle');
+    if (menuButton && !/^\/blog\.html$/.test(window.location.pathname)) {
+        menuButton.addEventListener('click', () => {
+            addRules({ source: 'list', urls: ['/blog.html'], eagerness: 'immediate' });
+        }, { once: true });
+    }
+})();

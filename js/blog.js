@@ -18,34 +18,9 @@ filterButtons.forEach(button => {
         postCards.forEach(card => {
             const cardCategory = card.getAttribute('data-category');
             
-            if (category === 'todos' || cardCategory === category) {
-                card.style.display = 'flex';
-                // Animação de entrada
-                setTimeout(() => {
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, 10);
-            } else {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
-                setTimeout(() => {
-                    card.style.display = 'none';
-                }, 300);
-            }
+            card.style.display = (category === 'todos' || cardCategory === category) ? 'flex' : 'none';
         });
     });
-});
-
-// Inicializa a animação dos posts
-postCards.forEach((card, index) => {
-    card.style.opacity = '0';
-    card.style.transform = 'translateY(20px)';
-    card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-    
-    setTimeout(() => {
-        card.style.opacity = '1';
-        card.style.transform = 'translateY(0)';
-    }, index * 100);
 });
 
 // Newsletter Form

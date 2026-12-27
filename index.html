@@ -148,7 +148,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
     <link rel="apple-touch-icon" href="/img/icon-192.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" href="css/main.css?v=20261227b" as="style">
+    <link rel="preload" href="css/main.css?v=20261227c" as="style">
     <link rel="preload" href="img/logo-apex.png" as="image" fetchpriority="high">
     <link rel="preload" href="img/mock-hero-apex.webp" as="image" fetchpriority="high" type="image/webp">
     <link rel="preload" href="js/utils.js" as="script">
@@ -184,8 +184,8 @@
         .menu-redondo{--menu-topo:30px}.logo-alto{--menu-topo:min(calc(21.37vw - 25px),76.5px)}@media (min-width:601px) and (max-width:968px){.menu-redondo{--menu-topo:55px}.logo-alto{--menu-topo:130px}}
         @media (max-width:968px){.menu-redondo .navbar .container::after{content:'';width:35px;height:37px;margin-left:auto;flex-shrink:0}.menu-redondo #menuToggle{display:flex;position:fixed;top:var(--menu-topo);right:15px;width:48px;height:48px;padding:0;margin:0;gap:5px;align-items:center;justify-content:center;background:#0073b0;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.25)}.menu-redondo #menuToggle span{width:22px;margin:0;background:#fff;border-radius:2px}}
     </style>
-    <link rel="stylesheet" href="css/main.css?v=20261227b" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="css/main.css?v=20261227b"></noscript>
+    <link rel="stylesheet" href="css/main.css?v=20261227c" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="css/main.css?v=20261227c"></noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Google Fonts - Carregamento assíncrono otimizado -->
@@ -1145,6 +1145,7 @@
 
     <!-- Botão WhatsApp será carregado de forma adiada via whatsapp-loader.js -->
     <script src="js/utils.js" defer></script>
+    <script src="js/script.js?v=20261227c" defer></script>
     <script>
     // Carrega scripts não críticos apenas após LCP ou interação
     (function() {
@@ -1152,7 +1153,7 @@
         const loadScripts = () => {
             if (scriptsLoaded) return;
             scriptsLoaded = true;
-            const scripts = ['js/whatsapp-loader.js', 'js/script.js?v=20261227a'];
+            const scripts = ['js/whatsapp-loader.js'];
             scripts.forEach(src => {
                 const s = document.createElement('script');
                 s.src = src;
