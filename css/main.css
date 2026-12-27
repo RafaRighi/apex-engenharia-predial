@@ -1871,6 +1871,21 @@ height: 48px;
 top: 58px;
 }
 }
+/* Altura do botao de menu no celular: centro do desenho do logo (na home o logo e maior) */
+.menu-redondo {
+--menu-topo: 30px;
+}
+.logo-alto {
+--menu-topo: min(calc(21.37vw - 25px), 76.5px);
+}
+@media (min-width: 601px) and (max-width: 968px) {
+.menu-redondo {
+--menu-topo: 55px;
+}
+.logo-alto {
+--menu-topo: 130px;
+}
+}
 /* Celular, fora do blog: um icone de menu so, sempre redondo e no mesmo lugar.
 Antes do script carregar aparece o #menuToggle; depois, o .menu-flutuante assume */
 @media (max-width: 968px) {
@@ -1885,7 +1900,7 @@ flex-shrink: 0;
 .menu-redondo #menuToggle {
 display: flex;
 position: fixed;
-top: 14px;
+top: var(--menu-topo);
 right: 15px;
 width: 48px;
 height: 48px;
@@ -1908,13 +1923,17 @@ border-radius: 2px;
 visibility: hidden;
 }
 .menu-redondo .menu-flutuante {
-top: 14px;
+top: var(--menu-topo);
 right: 15px;
 z-index: 1001;
 opacity: 1;
 visibility: visible;
 transform: none;
-transition: none;
+transition: top 0.3s ease;
+}
+/* pagina rolada: sobe para o canto */
+.menu-redondo .menu-flutuante.visivel {
+top: 14px;
 }
 .menu-redondo .menu-flutuante-botao {
 width: 48px;
