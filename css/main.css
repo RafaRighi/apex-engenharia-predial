@@ -1871,3 +1871,56 @@ height: 48px;
 top: 58px;
 }
 }
+/* Celular, fora do blog: um icone de menu so, sempre redondo e no mesmo lugar.
+Antes do script carregar aparece o #menuToggle; depois, o .menu-flutuante assume */
+@media (max-width: 968px) {
+/* guarda o espaco que o icone ocupava, para o logo nao mudar de tamanho */
+.menu-redondo .navbar .container::after {
+content: "";
+width: 35px;
+height: 37px;
+margin-left: auto;
+flex-shrink: 0;
+}
+.menu-redondo #menuToggle {
+display: flex;
+position: fixed;
+top: 14px;
+right: 15px;
+width: 48px;
+height: 48px;
+padding: 0;
+margin: 0;
+gap: 5px;
+align-items: center;
+justify-content: center;
+background: var(--primary-color);
+border-radius: 50%;
+box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.menu-redondo #menuToggle span {
+width: 22px;
+margin: 0;
+background: var(--white);
+border-radius: 2px;
+}
+.menu-redondo.menu-pronto #menuToggle {
+visibility: hidden;
+}
+.menu-redondo .menu-flutuante {
+top: 14px;
+right: 15px;
+z-index: 1001;
+opacity: 1;
+visibility: visible;
+transform: none;
+transition: none;
+}
+.menu-redondo .menu-flutuante-botao {
+width: 48px;
+height: 48px;
+}
+.menu-redondo .menu-flutuante-links {
+top: 58px;
+}
+}
