@@ -1943,3 +1943,12 @@ height: 48px;
 top: 58px;
 }
 }
+/* Resposta imediata ao toque */
+a,
+button {
+touch-action: manipulation;
+}
+.menu-flutuante-links a:active {
+background: var(--primary-color);
+color: var(--white);
+}
