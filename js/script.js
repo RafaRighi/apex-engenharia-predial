@@ -246,6 +246,7 @@ if (header) {
 
         wrap.append(button, list);
         document.body.appendChild(wrap);
+        document.documentElement.classList.add('menu-pronto'); // no celular, esconde o ícone inicial
 
         return (visible) => {
             wrap.classList.toggle('visivel', visible);
