@@ -1,4 +1,47 @@
-const { isJsonString, readRequestBody, createTransporter } = require('./utils');
+const { isJsonString, readRequestBody, createTransporter, isValidEmail } = require('./utils');
+
+const LIMITES = { nome: 120, email: 160, telefone: 40, condominio: 160, empresa: 160, mensagem: 4000 };
+const TAMANHO_MAXIMO = 20000;
+
+// Limite por IP. Fica na memória de cada instância da função, então é uma
+// barreira simples contra repetição, não uma garantia.
+const JANELA_MS = 10 * 60 * 1000;
+const MAX_ENVIOS = 5;
+const enviosPorIp = new Map();
+
+const limiteAtingido = (ip) => {
+  const agora = Date.now();
+  if (enviosPorIp.size > 1000) {
+    for (const [chave, datas] of enviosPorIp) {
+      if (agora - datas[datas.length - 1] > JANELA_MS) enviosPorIp.delete(chave);
+    }
+  }
+  const recentes = (enviosPorIp.get(ip) || []).filter((data) => agora - data < JANELA_MS);
+  if (recentes.length >= MAX_ENVIOS) return true;
+  recentes.push(agora);
+  enviosPorIp.set(ip, recentes);
+  return false;
+};
+
+const escaparHtml = (texto) =>
+  texto.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Campos de uma linha: sem quebras nem caracteres de controle.
+const linha = (valor, campo) =>
+  (typeof valor === 'string' ? valor : '')
+    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .trim()
+    .slice(0, LIMITES[campo]);
+
+const mesmaOrigem = (req) => {
+  const origem = req.headers.origin;
+  if (!origem) return true;
+  try {
+    return new URL(origem).host === (req.headers['x-forwarded-host'] || req.headers.host);
+  } catch (error) {
+    return false;
+  }
+};
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -7,37 +50,46 @@ module.exports = async (req, res) => {
     return res.status(405).json({ success: false, message: 'Método não permitido.' });
   }
 
+  if (!mesmaOrigem(req)) {
+    return res.status(403).json({ success: false, message: 'Envio não permitido.' });
+  }
+
+  if (Number(req.headers['content-length'] || 0) > TAMANHO_MAXIMO) {
+    return res.status(413).json({ success: false, message: 'Mensagem muito longa.' });
+  }
+
   const rawBody =
     typeof req.body !== 'undefined' && req.body !== null ? req.body : await readRequestBody(req);
+  const dados = typeof rawBody === 'string' ? (isJsonString(rawBody) ? JSON.parse(rawBody) : {}) : rawBody;
+  const payload = dados && typeof dados === 'object' ? dados : {};
 
-  const payload =
-    typeof rawBody === 'string' && rawBody.trim().length > 0
-      ? JSON.parse(isJsonString(rawBody) ? rawBody : '{}')
-      : rawBody;
+  // Campo invisível para pessoas: só robôs preenchem.
+  if (payload.confirma_apex) {
+    return res.status(400).json({ success: false, message: 'Não foi possível validar o envio.' });
+  }
 
-  const { nome, email, telefone, mensagem, condominio, empresa } = payload || {};
+  const nome = linha(payload.nome, 'nome');
+  const email = linha(payload.email, 'email');
+  const telefone = linha(payload.telefone, 'telefone');
+  const condominio = linha(payload.condominio, 'condominio');
+  const empresa = linha(payload.empresa, 'empresa');
+  const mensagem =
+    (typeof payload.mensagem === 'string' ? payload.mensagem : '').trim().slice(0, LIMITES.mensagem) ||
+    'Solicitação de orçamento via landing page';
 
-  console.log('📧 API send-email recebeu:', { nome, email, telefone, mensagem, condominio, empresa });
-
-  // Validação: nome e telefone são obrigatórios
   if (!nome || !telefone) {
-    console.error('❌ Validação falhou: nome ou telefone ausente');
     return res.status(400).json({ success: false, message: 'Nome e telefone são obrigatórios.' });
   }
+  if (telefone.replace(/\D/g, '').length < 8) {
+    return res.status(400).json({ success: false, message: 'Telefone inválido.' });
+  }
+  if (email && !isValidEmail(email)) {
+    return res.status(400).json({ success: false, message: 'E-mail inválido.' });
+  }
 
-  // Se não tiver email, usa um email padrão baseado no telefone
-  const emailFinal = email || `contato-${telefone.replace(/\D/g, '')}@apexengenhariapredial.com.br`;
-  
-  // Monta a mensagem com informações disponíveis
-  let mensagemFinal = mensagem || '';
-  if (condominio) {
-    mensagemFinal += (mensagemFinal ? '\n\n' : '') + `Condomínio: ${condominio}`;
-  }
-  if (empresa) {
-    mensagemFinal += (mensagemFinal ? '\n\n' : '') + `Empresa: ${empresa}`;
-  }
-  if (!mensagemFinal) {
-    mensagemFinal = 'Solicitação de orçamento via landing page';
+  const ip = String(req.headers['x-forwarded-for'] || 'desconhecido').split(',')[0].trim();
+  if (limiteAtingido(ip)) {
+    return res.status(429).json({ success: false, message: 'Muitos envios seguidos. Tente mais tarde.' });
   }
 
   let transporter;
@@ -48,48 +100,40 @@ module.exports = async (req, res) => {
     return res.status(500).json({ success: false, message: 'Configuração de e-mail ausente.' });
   }
 
-  const emailTo = process.env.ZOHO_MAIL_TO || process.env.ZOHO_MAIL_USER;
-  const emailFrom = process.env.ZOHO_MAIL_USER;
-  
-  console.log('📤 Preparando envio de email:', {
-    from: emailFrom,
-    to: emailTo,
-    subject: condominio ? `Novo orçamento - Pintura Predial - ${nome}` : empresa ? `Novo orçamento - Pintura Industrial - ${nome}` : `Novo contato pelo site - ${nome}`
-  });
+  const titulo = condominio
+    ? 'Novo orçamento - Pintura Predial'
+    : empresa
+      ? 'Novo orçamento - Pintura Industrial'
+      : 'Novo contato pelo site';
+
+  const campos = [
+    ['Nome', nome],
+    ['Email', email],
+    ['Telefone/WhatsApp', telefone],
+    ['Condomínio', condominio],
+    ['Empresa', empresa],
+  ].filter(([, valor]) => valor);
 
   try {
-    const emailResult = await transporter.sendMail({
-      from: `APEX Engenharia Predial <${emailFrom}>`,
-      to: emailTo,
-      replyTo: email || emailFinal,
-      subject: condominio ? `Novo orçamento - Pintura Predial - ${nome}` : empresa ? `Novo orçamento - Pintura Industrial - ${nome}` : `Novo contato pelo site - ${nome}`,
-      text: `Nome: ${nome}\n${email ? `Email: ${email}\n` : ''}Telefone: ${telefone}${condominio ? `\nCondomínio: ${condominio}` : ''}${empresa ? `\nEmpresa: ${empresa}` : ''}\n\nMensagem:\n${mensagemFinal}`,
-      html: `
-        <h2>${condominio ? 'Novo orçamento - Pintura Predial' : empresa ? 'Novo orçamento - Pintura Industrial' : 'Novo contato pelo site'}</h2>
-        <p><strong>Nome:</strong> ${nome}</p>
-        ${email ? `<p><strong>Email:</strong> ${email}</p>` : ''}
-        <p><strong>Telefone/WhatsApp:</strong> ${telefone}</p>
-        ${condominio ? `<p><strong>Condomínio:</strong> ${condominio}</p>` : ''}
-        ${empresa ? `<p><strong>Empresa:</strong> ${empresa}</p>` : ''}
-        <p><strong>Mensagem:</strong></p>
-        <p>${mensagemFinal.replace(/\n/g, '<br>')}</p>
-      `,
+    await transporter.sendMail({
+      from: { name: 'APEX Engenharia Predial', address: process.env.ZOHO_MAIL_USER },
+      to: process.env.ZOHO_MAIL_TO || process.env.ZOHO_MAIL_USER,
+      ...(email ? { replyTo: { name: '', address: email } } : {}),
+      subject: `${titulo} - ${nome}`,
+      text: `${campos.map(([rotulo, valor]) => `${rotulo}: ${valor}`).join('\n')}\n\nMensagem:\n${mensagem}`,
+      html: [
+        `<h2>${titulo}</h2>`,
+        ...campos.map(([rotulo, valor]) => `<p><strong>${rotulo}:</strong> ${escaparHtml(valor)}</p>`),
+        '<p><strong>Mensagem:</strong></p>',
+        `<p>${escaparHtml(mensagem).replace(/\r?\n/g, '<br>')}</p>`,
+      ].join('\n'),
     });
 
-    console.log('✅ Email enviado com sucesso!', {
-      messageId: emailResult.messageId,
-      response: emailResult.response
-    });
-
-    return res.status(200).json({ success: true, messageId: emailResult.messageId });
+    // Os dados do visitante não vão para os registros da Vercel.
+    console.log('E-mail do formulário enviado.');
+    return res.status(200).json({ success: true });
   } catch (error) {
-    console.error('❌ Erro ao enviar e-mail:', error);
-    console.error('Detalhes do erro:', {
-      message: error.message,
-      code: error.code,
-      command: error.command,
-      response: error.response
-    });
-    return res.status(500).json({ success: false, message: 'Falha ao enviar e-mail.', error: error.message });
+    console.error('Erro ao enviar e-mail:', error.code || 'sem código', error.responseCode || '');
+    return res.status(500).json({ success: false, message: 'Falha ao enviar e-mail.' });
   }
 };

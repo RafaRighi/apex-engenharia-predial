@@ -9,9 +9,9 @@
     "convert-logos": "node scripts/convert-logos-to-webp.js"
   },
   "devDependencies": {
-    "sharp": "^0.33.5"
+    "sharp": "^0.35.6"
   },
   "dependencies": {
-    "nodemailer": "^6.9.8"
+    "nodemailer": "11.4.1"
   }
 }
