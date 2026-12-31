@@ -5,6 +5,16 @@
   "framework": null,
   "redirects": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap_index.xml",
+      "permanent": true
+    },
+    {
+      "source": "/api/(.*)\\.js",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true

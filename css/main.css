@@ -1094,7 +1094,7 @@ background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366
 .footer-links h4 {
 font-size: 1.2rem;
 margin-bottom: 20px;
-color: var(--primary-color);
+color: #4db8e8;
 }
 .footer-links ul {
 list-style: none;

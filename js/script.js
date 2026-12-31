@@ -380,7 +380,7 @@ if (contactForm) {
             const response = await fetch('/api/send-email', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ nome, email, telefone, mensagem })
+                body: JSON.stringify({ nome, email, telefone, mensagem, confirma_apex: document.getElementById('confirma-apex')?.value || '' })
             });
 
             const data = await response.json();

@@ -32,7 +32,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
     <link rel="apple-touch-icon" href="/img/icon-192.png">
     <link rel="manifest" href="manifest.json">
-    <link rel="preload" href="css/main.css?v=20261227c" as="style">
+    <link rel="preload" href="css/main.css?v=20261231a" as="style">
     <link rel="preload" href="img/logo-apex.png" as="image">
     
     <!-- CSS crítico inline para hero -->
@@ -69,7 +69,7 @@
             color: #ffffff;
         }
     </style>
-    <link rel="stylesheet" href="css/main.css?v=20261227c">
+    <link rel="stylesheet" href="css/main.css?v=20261231a">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -698,6 +698,8 @@
                                 <input type="text" id="condominio-lp" name="condominio" placeholder="Nome do Condomínio" required aria-label="Nome do condomínio">
                             </div>
                             <button type="submit" class="btn btn-cta-primary btn-block" aria-label="Enviar solicitação de orçamento">Quero um Orçamento para meu Prédio</button>
+                            <p class="prazo-resposta" style="font-size: 0.85rem; color: #fff; opacity: 1; text-align: center;">Usamos seus dados só para responder ao seu pedido. Veja a <a href="/politica-de-privacidade.html" style="color: inherit; text-decoration: underline;">Política de Privacidade</a>.</p>
+                            <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;"><input type="text" id="confirma-apex-lp" name="confirma_apex" tabindex="-1" autocomplete="off" aria-label="Deixe em branco"></div>
                         </form>
                     </div>
                 </div>
@@ -717,6 +719,7 @@
             </div>
             <div class="lp-footer-bottom">
                 <p>&copy; 2026 APEX Engenharia Predial. Todos os direitos reservados.</p>
+                <p class="footer-legal"><a href="/politica-de-privacidade.html" style="color: inherit; text-decoration: underline;">Política de Privacidade</a></p>
             </div>
         </div>
     </footer>
@@ -785,6 +788,7 @@
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ 
+                                confirma_apex: document.getElementById('confirma-apex-lp').value,
                                 nome, 
                                 telefone, 
                                 condominio,
