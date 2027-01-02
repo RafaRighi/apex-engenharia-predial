@@ -3,6 +3,11 @@ const { isJsonString, readRequestBody, createTransporter, isValidEmail } = requi
 const LIMITES = { nome: 120, email: 160, telefone: 40, condominio: 160, empresa: 160, mensagem: 4000 };
 const TAMANHO_MAXIMO = 20000;
 
+// Cópia dos pedidos para o assistente Muse, que monta o resumo diário da APEX.
+// Para desligar, crie na Vercel a variável FORM_COPY_TO com o valor "off".
+const COPIA_PADRAO = 'apexengenhariapredial@muse.ai';
+const COPIA_ESPERA_MS = 4000;
+
 // Limite por IP. Fica na memória de cada instância da função, então é uma
 // barreira simples contra repetição, não uma garantia.
 const JANELA_MS = 10 * 60 * 1000;
@@ -32,6 +37,24 @@ const linha = (valor, campo) =>
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
     .trim()
     .slice(0, LIMITES[campo]);
+
+// A cópia nunca atrapalha o visitante: se falhar ou demorar, só fica registrado.
+const enviarCopia = async (transporter, email) => {
+  const destino = (process.env.FORM_COPY_TO || COPIA_PADRAO).trim();
+  if (destino.toLowerCase() === 'off') return;
+
+  let relogio;
+  const limite = new Promise((_, reject) => {
+    relogio = setTimeout(() => reject(new Error('tempo esgotado')), COPIA_ESPERA_MS);
+  });
+  try {
+    await Promise.race([transporter.sendMail({ ...email, to: destino }), limite]);
+  } catch (error) {
+    console.error('Cópia do formulário não enviada:', error.code || 'sem código', error.responseCode || '');
+  } finally {
+    clearTimeout(relogio);
+  }
+};
 
 const mesmaOrigem = (req) => {
   const origem = req.headers.origin;
@@ -114,20 +137,26 @@ module.exports = async (req, res) => {
     ['Empresa', empresa],
   ].filter(([, valor]) => valor);
 
+  const conteudo = {
+    from: { name: 'APEX Engenharia Predial', address: process.env.ZOHO_MAIL_USER },
+    subject: `${titulo} - ${nome}`,
+    text: `${campos.map(([rotulo, valor]) => `${rotulo}: ${valor}`).join('\n')}\n\nMensagem:\n${mensagem}`,
+    html: [
+      `<h2>${titulo}</h2>`,
+      ...campos.map(([rotulo, valor]) => `<p><strong>${rotulo}:</strong> ${escaparHtml(valor)}</p>`),
+      '<p><strong>Mensagem:</strong></p>',
+      `<p>${escaparHtml(mensagem).replace(/\r?\n/g, '<br>')}</p>`,
+    ].join('\n'),
+  };
+
   try {
     await transporter.sendMail({
-      from: { name: 'APEX Engenharia Predial', address: process.env.ZOHO_MAIL_USER },
+      ...conteudo,
       to: process.env.ZOHO_MAIL_TO || process.env.ZOHO_MAIL_USER,
       ...(email ? { replyTo: { name: '', address: email } } : {}),
-      subject: `${titulo} - ${nome}`,
-      text: `${campos.map(([rotulo, valor]) => `${rotulo}: ${valor}`).join('\n')}\n\nMensagem:\n${mensagem}`,
-      html: [
-        `<h2>${titulo}</h2>`,
-        ...campos.map(([rotulo, valor]) => `<p><strong>${rotulo}:</strong> ${escaparHtml(valor)}</p>`),
-        '<p><strong>Mensagem:</strong></p>',
-        `<p>${escaparHtml(mensagem).replace(/\r?\n/g, '<br>')}</p>`,
-      ].join('\n'),
     });
+    // Sem "responder para": o assistente não deve escrever ao cliente.
+    await enviarCopia(transporter, conteudo);
 
     // Os dados do visitante não vão para os registros da Vercel.
     console.log('E-mail do formulário enviado.');
